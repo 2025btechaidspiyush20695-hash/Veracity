@@ -1,0 +1,215 @@
+/* Home Categories Slider - responsive & touch friendly */
+.homeCatSlider {
+  padding: 18px 10px;
+  background: none;
+}
+
+/* center container, keep layout consistent */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 12px;
+  position: relative;
+}
+
+/* category card look */
+.catItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  padding: 14px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  border: 1px solid #f4f4f5;
+  transition: transform 0.28s cubic-bezier(.2,.9,.2,1), box-shadow 0.28s;
+  min-height: 120px;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* hover/active */
+.catItem:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.06);
+}
+
+.catItem:active {
+  transform: translateY(-2px);
+}
+
+/* image wrapper */
+.imgWrapper {
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.imgWrapper img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  transition: transform 0.28s ease;
+}
+
+.catItem:hover img {
+  transform: scale(1.06);
+}
+
+/* title */
+.catItem h3 {
+  font-size: 13px;
+  font-weight: 500;
+  color: #222;
+  text-align: center;
+  line-height: 1.25;
+  margin: 0;
+  padding: 0 6px;
+  transition: color 0.22s;
+}
+
+/* Swiper arrow buttons styling */
+.swiper-button-prev,
+.swiper-button-next {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 10px;
+  color: #333;
+  box-shadow: 0 6px 14px rgba(15,23,42,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* arrow pseudo content sizes */
+.swiper-button-prev::after,
+.swiper-button-next::after {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* subtle placement */
+.swiper-button-next {
+  right: 6px;
+}
+.swiper-button-prev {
+  left: 6px;
+}
+
+/* keep slide height auto and center content */
+.swiper-slide {
+  height: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* show grab cursor on desktop for nicer UX */
+.mySwiper .swiper-wrapper {
+  cursor: grab;
+}
+
+/* small screens: hide arrows and slightly bigger spacing for touch */
+@media (max-width: 768px) {
+  .swiper-button-next,
+  .swiper-button-prev {
+    display: none;
+  }
+
+  .catItem {
+    min-height: 110px;
+    padding: 12px 8px;
+    border-radius: 10px;
+  }
+
+  .imgWrapper {
+    width: 68px;
+    height: 68px;
+  }
+
+  .imgWrapper img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .catItem h3 {
+    font-size: 12px;
+  }
+}
+
+/* very small phones */
+@media (max-width: 480px) {
+  .homeCatSlider {
+    padding: 12px 6px;
+  }
+
+  .imgWrapper {
+    width: 60px;
+    height: 60px;
+  }
+
+  .imgWrapper img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .catItem h3 {
+    font-size: 11px;
+  }
+}
+
+/* medium screens adjust size */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .imgWrapper {
+    width: 78px;
+    height: 78px;
+  }
+
+  .imgWrapper img {
+    width: 66px;
+    height: 66px;
+  }
+
+  .catItem h3 {
+    font-size: 13px;
+  }
+}
+
+/* optional: small fade edges to show there is more to swipe (subtle) */
+.mySwiper::before,
+.mySwiper::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+}
+.mySwiper::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,1), rgba(255,255,255,0));
+}
+.mySwiper::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(255,255,255,1), rgba(255,255,255,0));
+}
+
+/* Accessibility: focus state */
+.catItem:focus {
+  outline: 2px solid rgba(255,107,53,0.18);
+  outline-offset: 4px;
+}
+
+/* tiny performance: make images not selectable */
+.catItem img,
+.catItem h3 {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "veracity-workspace",
+  "version": "1.0.0",
+  "description": "Root project to start frontend, backend, and admin concurrently",
+  "private": true,
+  "scripts": {
+    "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\" \"npm run start:admin\"",
+    "start:backend": "cd veracity-backend && npm run dev",
+    "start:frontend": "cd Veracity && npm run dev",
+    "start:admin": "cd veracity-admin && npm run dev",
+    "install:all": "npm install && cd Veracity && npm install && cd ../veracity-admin && npm install && cd ../veracity-backend && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
