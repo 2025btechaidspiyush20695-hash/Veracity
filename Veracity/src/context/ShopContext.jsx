@@ -16,12 +16,15 @@ export function ShopProvider({ children }) {
     const storedUser = localStorage.getItem('userInfo');
     return storedUser ? JSON.parse(storedUser) : null;
   });
-  
+
   const getSuffix = (u) => u ? u._id : 'guest';
 
   const [cartItems, setCartItems] = useState(() => loadFromStorage(`ce_cart_${getSuffix(user)}`));
   const [wishlistItems, setWishlistItems] = useState(() => loadFromStorage(`ce_wishlist_${getSuffix(user)}`));
   const [compareItems, setCompareItems] = useState(() => loadFromStorage(`ce_compare_${getSuffix(user)}`));
+
+  // ─── UI STATE ──────────────────────────────────────────
+  const [isSearchModalOpen, setSearchModalOpen] = useState(false);
 
   // ─── DYNAMIC PRODUCTS ──────────────────────────────────
   const [globalProducts, setGlobalProducts] = useState([]);
@@ -40,8 +43,8 @@ export function ShopProvider({ children }) {
           title: p.title || p.name,
           // Ensure image URLs properly points to backend if they are local uploads
           images: (p.images || []).map(img => img.startsWith('/uploads') ? `${BACKEND_URL}${img}` : img),
-          image: p.images && p.images.length > 0 
-            ? (p.images[0].startsWith('/uploads') ? `${BACKEND_URL}${p.images[0]}` : p.images[0]) 
+          image: p.images && p.images.length > 0
+            ? (p.images[0].startsWith('/uploads') ? `${BACKEND_URL}${p.images[0]}` : p.images[0])
             : "https://via.placeholder.com/400x300?text=No+Image"
         }));
         setGlobalProducts(normalizedProducts);
@@ -94,7 +97,7 @@ export function ShopProvider({ children }) {
         const updatedUser = { ...user, points: (user.points || 0) + points };
         setUser(updatedUser);
         localStorage.setItem('userInfo', JSON.stringify(updatedUser));
-      } catch(e) {
+      } catch (e) {
         console.error("Failed to sync points", e);
       }
     }
@@ -122,11 +125,11 @@ export function ShopProvider({ children }) {
       localStorage.setItem('userInfo', JSON.stringify(res.data));
       setRewardsStats(prev => ({ ...prev, totalPointsEarned: res.data.points || prev.totalPointsEarned }));
       setIsLoadingAuth(false);
-      
+
       // Delay tracking slightly to allow user state to propagate
       setTimeout(() => {
-         trackLoginStreak();
-         logRewardsActivity('login', 'Logged in successfully', 10, 'login');
+        trackLoginStreak();
+        logRewardsActivity('login', 'Logged in successfully', 10, 'login');
       }, 100);
       return res.data;
     } catch (err) {
@@ -145,11 +148,11 @@ export function ShopProvider({ children }) {
       localStorage.setItem('userInfo', JSON.stringify(res.data));
       setRewardsStats(prev => ({ ...prev, totalPointsEarned: res.data.points || prev.totalPointsEarned }));
       setIsLoadingAuth(false);
-      
+
       setTimeout(() => {
-          trackLoginStreak();
-          logRewardsActivity('signup', 'Welcome! Account created', 100, 'signup');
-          setRewardsStats(prev => ({ ...prev, joinDate: prev.joinDate || new Date().toDateString() }));
+        trackLoginStreak();
+        logRewardsActivity('signup', 'Welcome! Account created', 100, 'signup');
+        setRewardsStats(prev => ({ ...prev, joinDate: prev.joinDate || new Date().toDateString() }));
       }, 100);
       return res.data;
     } catch (err) {
@@ -163,20 +166,20 @@ export function ShopProvider({ children }) {
     try {
       setIsLoadingAuth(true);
       setAuthError(null);
-      const res = await api.post('/auth/google', { 
-        token: credential, 
-        tokenId: credential, 
+      const res = await api.post('/auth/google', {
+        token: credential,
+        tokenId: credential,
         idToken: credential,
-        credential 
+        credential
       });
       setUser(res.data);
       localStorage.setItem('userInfo', JSON.stringify(res.data));
       setRewardsStats(prev => ({ ...prev, totalPointsEarned: res.data.points || prev.totalPointsEarned }));
       setIsLoadingAuth(false);
-      
+
       setTimeout(() => {
-          trackLoginStreak();
-          logRewardsActivity('login', 'Logged in with Google', 10, 'login');
+        trackLoginStreak();
+        logRewardsActivity('login', 'Logged in with Google', 10, 'login');
       }, 100);
       return res.data;
     } catch (err) {
@@ -229,8 +232,8 @@ export function ShopProvider({ children }) {
         id: p._id || p.id,
         title: p.title || p.name,
         images: (p.images || []).map(img => img.startsWith('/uploads') ? `${BACKEND_URL}${img}` : img),
-        image: p.images && p.images.length > 0 
-          ? (p.images[0].startsWith('/uploads') ? `${BACKEND_URL}${p.images[0]}` : p.images[0]) 
+        image: p.images && p.images.length > 0
+          ? (p.images[0].startsWith('/uploads') ? `${BACKEND_URL}${p.images[0]}` : p.images[0])
           : "https://via.placeholder.com/400x300?text=No+Image"
       }));
     } catch (err) {
@@ -243,7 +246,7 @@ export function ShopProvider({ children }) {
     try {
       const { data } = await api.get('/orders/vendor/stats');
       return data;
-    } catch(err) {
+    } catch (err) {
       console.error("Failed to fetch vendor stats", err);
       throw err;
     }
@@ -331,6 +334,66 @@ export function ShopProvider({ children }) {
       return data;
     } catch (err) {
       console.error("Failed to verify payment PIN", err);
+      throw err;
+    }
+  };
+
+  const sendSellerMessage = async (productId, messageText) => {
+    try {
+      const { data } = await api.post('/messages', { productId, messageText });
+      return data;
+    } catch (err) {
+      console.error("Failed to send message to seller", err);
+      throw err;
+    }
+  };
+
+  const fetchSellerMessages = async () => {
+    try {
+      const { data } = await api.get('/messages/seller');
+      return data;
+    } catch (err) {
+      console.error("Failed to fetch seller messages", err);
+      throw err;
+    }
+  };
+
+  const markMessageRead = async (messageId) => {
+    try {
+      const { data } = await api.put(`/messages/${messageId}/read`);
+      return data;
+    } catch (err) {
+      console.error("Failed to mark message as read", err);
+      throw err;
+    }
+  };
+
+  const fetchBuyerMessages = async () => {
+    try {
+      const { data } = await api.get('/messages/buyer');
+      return data;
+    } catch (err) {
+      console.error("Failed to fetch buyer messages", err);
+      throw err;
+    }
+  };
+
+  const replyToMessage = async (messageId, text) => {
+    try {
+      const { data } = await api.post(`/messages/${messageId}/reply`, { text });
+      return data;
+    } catch (err) {
+      console.error("Failed to reply to message", err);
+      throw err;
+    }
+  };
+
+  const cancelOrder = async (orderId) => {
+    try {
+      const { data } = await api.put(`/orders/${orderId}/cancel`);
+      return data;
+    } catch (err) {
+      console.error("Failed to cancel order", err);
       throw err;
     }
   };
@@ -435,6 +498,9 @@ export function ShopProvider({ children }) {
         upgradeToVendor, fetchVendorProducts, fetchVendorStats, createVendorProduct, deleteVendorProduct,
         uploadProductImages, fetchVendorEarnings, requestPayout, fetchPayoutHistory,
         setPaymentPin, verifyPaymentPin,
+        sendSellerMessage, fetchSellerMessages, markMessageRead, cancelOrder,
+        fetchBuyerMessages, replyToMessage,
+        isSearchModalOpen, setSearchModalOpen,
       }}
     >
       {children}

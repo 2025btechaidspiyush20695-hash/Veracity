@@ -5,6 +5,7 @@ import "./App.css";
 import { ShopProvider } from "./context/ShopContext";
 import { PageSkeleton } from "./components/ui/Skeleton";
 import ProtectedRoute from "./components/ProtectedRoute";
+import GuestRoute from "./components/GuestRoute";
 import SEO from "./components/SEO";
 
 import Header from "./components/Header";
@@ -12,6 +13,7 @@ import Footer from "./components/Footer";
 import ChatBot from "./components/ChatBot";
 import CookieConsent from "./components/CookieConsent";
 import LoginPopup from "./components/LoginPopup";
+import SearchModal from "./components/SearchModal";
 
 // Lazy-loaded pages — only loaded when user navigates to them
 const Home = lazy(() => import("./Pages/Home"));
@@ -56,8 +58,8 @@ function App() {
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route path="/" element={<Home />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<LoginPage />} />
+                <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
+                <Route path="/register" element={<GuestRoute><LoginPage /></GuestRoute>} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/shared-wishlist" element={<SharedWishlistPage />} />
@@ -91,6 +93,7 @@ function App() {
           <Footer />
           <CookieConsent />
           <LoginPopup />
+          <SearchModal />
           <ChatBot />
         </BrowserRouter>
       </ShopProvider>
@@ -101,7 +104,7 @@ function App() {
 // Register PWA Service Worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker.register("/sw.js").catch(() => { });
   });
 }
 

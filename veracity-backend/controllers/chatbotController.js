@@ -44,9 +44,9 @@ const getGeminiResponse = async (req, res) => {
   } catch (error) {
     console.error("AI Chatbot Error in backend:", error.message || error);
     
-    if (error.status === 429) {
+    if (error.status === 429 || (error.message && error.message.includes('429'))) {
       return res.status(429).json({ 
-        message: "AI is busy right now. Please wait a moment and try again.",
+        message: "AI Quota Exceeded. The free tier for the current Gemini API key has run out. Please provide a new API key in the backend environment variables.",
         error: "Rate limit exceeded" 
       });
     }

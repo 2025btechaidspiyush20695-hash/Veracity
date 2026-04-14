@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiHome, FiBox, FiTool, FiMenu, FiX, FiPlus, FiUploadCloud, FiTrendingUp, FiDollarSign, FiShoppingBag, FiActivity, FiCreditCard, FiImage, FiAlertCircle, FiFileText, FiUpload, FiBookOpen, FiVideo, FiLayers, FiCheckCircle } from 'react-icons/fi';
+import { FiHome, FiBox, FiTool, FiMenu, FiX, FiPlus, FiUploadCloud, FiTrendingUp, FiDollarSign, FiShoppingBag, FiActivity, FiCreditCard, FiImage, FiAlertCircle, FiFileText, FiUpload, FiBookOpen, FiVideo, FiLayers, FiCheckCircle, FiArrowLeft } from 'react-icons/fi';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
+import { FiMessageSquare } from 'react-icons/fi';
 import { useShop } from '../../context/ShopContext';
 import PaymentsTab from './PaymentsTab';
 import SellerPerformance from './SellerPerformance';
 import DashboardHome from './DashboardHome';
-
-// DashboardHome is now imported from ./DashboardHome.jsx
+import CustomerMessages from './CustomerMessages';
 
 // SellerPerformance is now imported from ./SellerPerformance.jsx
 // Quotes component has been removed and replaced with SellerPerformance
@@ -357,6 +357,7 @@ const SellerDashboard = () => {
     { name: 'Products', icon: <FiBox />, path: '/seller/dashboard/products' },
     { name: 'Payments', icon: <FiCreditCard />, path: '/seller/dashboard/payments' },
     { name: 'Tools', icon: <FiTool />, path: '/seller/dashboard/tools' },
+    { name: 'Messages', icon: <FiMessageSquare />, path: '/seller/dashboard/messages' },
   ];
 
   if (!user || user.role !== 'vendor') return null;
@@ -397,6 +398,15 @@ const SellerDashboard = () => {
               </Link>
             )
           })}
+          <div className="mt-8 pt-4 border-t border-white/5">
+            <button 
+              onClick={() => navigate('/')}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold text-sm text-[var(--color-brand-orange)] hover:text-white hover:bg-orange-500/20 hover:-translate-x-1"
+            >
+              <FiArrowLeft />
+              Exit to Main Store
+            </button>
+          </div>
         </nav>
       </aside>
 
@@ -409,6 +419,7 @@ const SellerDashboard = () => {
               <Route path="products" element={<ProductsTab />} />
               <Route path="payments" element={<PaymentsTab />} />
               <Route path="tools" element={<ToolsTab />} />
+              <Route path="messages" element={<CustomerMessages />} />
            </Routes>
         </AnimatePresence>
       </main>

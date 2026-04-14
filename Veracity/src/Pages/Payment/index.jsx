@@ -4,7 +4,7 @@ import { useShop } from "../../context/ShopContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiCreditCard, FiSmartphone, FiDollarSign, FiLock, FiCheckCircle,
-  FiShield, FiChevronRight, FiArrowLeft, FiUser, FiMapPin, FiPlus, FiAlertCircle
+  FiShield, FiChevronRight, FiArrowLeft, FiUser, FiMapPin, FiPlus, FiAlertCircle, FiMessageSquare, FiX
 } from "react-icons/fi";
 import { SiGooglepay, SiPhonepe, SiPaytm } from "react-icons/si";
 import api from "../../utils/api";
@@ -42,7 +42,7 @@ const STEPS = ["Cart", "Address", "Payment", "Review"];
 const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_YOUR_KEY_HERE";
 
 export default function PaymentPage() {
-  const { cartItems, cartTotal, clearCart, user, setUser, pointsToRedeem, setPointsToRedeem } = useShop();
+  const { cartItems, cartTotal, clearCart, user, setUser, pointsToRedeem, setPointsToRedeem, sendSellerMessage } = useShop();
   const navigate = useNavigate();
   const [method, setMethod] = useState("upi");
   const [subMethod, setSubMethod] = useState("gpay");
@@ -57,6 +57,15 @@ export default function PaymentPage() {
     name: "", phone: "", pincode: "", address: "", city: "", state: ""
   });
   const [addrStep, setAddrStep] = useState(false);
+  const [orderedItems, setOrderedItems] = useState([]);
+  const [orderFinalTotal, setOrderFinalTotal] = useState(0);
+  
+  // Contact Seller State
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [messageText, setMessageText] = useState("");
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
+  const [messageSent, setMessageSent] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState("");
 
   // Auto-load saved addresses from Account → Addresses
   const [savedAddress, setSavedAddress] = useState(() => {
@@ -80,6 +89,7 @@ export default function PaymentPage() {
   const discount = Math.floor((pointsToRedeem || 0) / 10);
   const delivery = cartTotal > 0 && cartTotal < 499 ? 49 : 0;
   const finalTotal = Math.max(0, cartTotal - discount + delivery);
+  const displayTotal = ordered ? orderFinalTotal : finalTotal;
 
   if (!user) {
     return (
@@ -138,6 +148,7 @@ export default function PaymentPage() {
       name: item.title,
       price: item.price,
       qty: item.qty,
+      productId: item.id,
     }));
 
     const res = await api.post("/orders", {
@@ -239,6 +250,9 @@ export default function PaymentPage() {
           setUser(prev => ({ ...prev, points: Math.max(0, (prev.points || 0) - pointsToRedeem) }));
           setPointsToRedeem(0);
         }
+        setOrderedItems([...cartItems]);
+        setOrderFinalTotal(finalTotal);
+        if (cartItems.length === 1) setSelectedProductId(cartItems[0].id);
         clearCart();
         setOrdered(true);
         return;
@@ -255,6 +269,9 @@ export default function PaymentPage() {
         setUser(prev => ({ ...prev, points: Math.max(0, (prev.points || 0) - pointsToRedeem) }));
         setPointsToRedeem(0);
       }
+      setOrderedItems([...cartItems]);
+      setOrderFinalTotal(finalTotal);
+      if (cartItems.length === 1) setSelectedProductId(cartItems[0].id);
       clearCart();
       setOrdered(true);
 
@@ -277,10 +294,25 @@ export default function PaymentPage() {
     setPaymentError("");
   };
 
+  // ── Contact Seller Handler ──
+  const handleSendMessage = async () => {
+    if (!messageText.trim() || !selectedProductId) return;
+    setIsSendingMessage(true);
+    try {
+      await sendSellerMessage(selectedProductId, messageText);
+      setMessageSent(true);
+      setTimeout(() => setShowContactModal(false), 3000);
+    } catch (error) {
+      alert("Failed to send message. Please try again.");
+    } finally {
+      setIsSendingMessage(false);
+    }
+  };
+
   // ── Order Success Screen ──
   if (ordered) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-surface-darker)] text-white px-4">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-surface-darker)] text-white px-4 relative">
         <motion.div 
            initial={{ opacity: 0, scale: 0.9, y: 20 }}
            animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -312,8 +344,8 @@ export default function PaymentPage() {
             className="glass-dark rounded-3xl p-6 sm:p-8 border border-white/5 mb-8 text-left space-y-4 shadow-[0_10px_40px_rgba(0,0,0,0.3)]"
           >
             <div className="flex justify-between items-center text-sm font-medium">
-              <span className="text-gray-400">{cartItems.length || "Your"} item{cartItems.length !== 1 ? "s" : ""}</span>
-              <span className="font-black text-xl text-white">₹{finalTotal.toLocaleString()}</span>
+              <span className="text-gray-400">{orderedItems.length || "Your"} item{orderedItems.length !== 1 ? "s" : ""}</span>
+              <span className="font-black text-xl text-white">₹{displayTotal.toLocaleString()}</span>
             </div>
             <div className="h-px bg-white/10 my-4" />
             <div className="flex justify-between items-center text-sm">
@@ -330,7 +362,7 @@ export default function PaymentPage() {
           
           <motion.div 
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4"
+            className="flex flex-col sm:flex-row gap-4 w-full"
           >
             <Link to="/order-tracking"
               className="flex-1 py-4 pt-[18px] rounded-2xl text-white font-black text-base text-center transition-all hover:scale-[1.02] shadow-[0_0_20px_rgba(99,102,241,0.3)]"
@@ -338,13 +370,84 @@ export default function PaymentPage() {
             >
               Track Order
             </Link>
-            <Link to="/categories"
-              className="flex-1 py-4 pt-[18px] rounded-2xl font-black text-base text-center border border-white/10 text-white hover:bg-white/5 glass transition-all hover:scale-[1.02]"
+            <button
+               onClick={() => setShowContactModal(true)}
+               className="flex-1 py-4 rounded-2xl font-black text-base text-center border border-white/10 text-white flex items-center justify-center gap-2 hover:bg-white/5 glass transition-all hover:scale-[1.02]"
             >
-              Continue Shopping
+               <FiMessageSquare /> Contact Seller
+            </button>
+            <Link to="/categories"
+              className="px-4 py-4 pt-[18px] rounded-2xl font-black text-base text-center border border-white/10 text-white hover:bg-white/5 glass transition-all hover:scale-[1.02]"
+            >
+              Continue
             </Link>
           </motion.div>
         </motion.div>
+
+        {/* Contact Modal */}
+        <AnimatePresence>
+          {showContactModal && (
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            >
+               <motion.div 
+                 initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
+                 className="glass border border-white/10 p-6 md:p-8 rounded-3xl w-full max-w-md relative overflow-hidden"
+               >
+                 <button onClick={() => setShowContactModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white z-10 transition-colors">
+                   <FiX size={24} />
+                 </button>
+                 
+                 <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-brand-orange)]/10 blur-[50px] rounded-full pointer-events-none" />
+                 <h2 className="text-2xl font-black text-white mb-2 tracking-tight">Contact Seller</h2>
+                 <p className="text-gray-400 text-sm mb-6 font-medium">Message the seller regarding your new order.</p>
+                 
+                 {messageSent ? (
+                   <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-4 rounded-xl flex items-center gap-3">
+                     <span className="text-xl">✓</span>
+                     <p className="font-bold">Message sent correctly!</p>
+                   </div>
+                 ) : (
+                   <div className="flex flex-col gap-4 relative z-10">
+                     {orderedItems.length > 1 ? (
+                       <div>
+                         <label className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 block">Select Product</label>
+                         <select 
+                           value={selectedProductId} 
+                           onChange={(e) => setSelectedProductId(e.target.value)}
+                           className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-[var(--color-brand-orange)]"
+                         >
+                           <option value="" disabled className="text-black">Choose a product from your order</option>
+                           {orderedItems.map(item => (
+                             <option key={item.id} value={item.id} className="text-black">{item.title}</option>
+                           ))}
+                         </select>
+                       </div>
+                     ) : null}
+                     
+                     <div>
+                       <label className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 block">Your Message</label>
+                       <textarea
+                         value={messageText}
+                         onChange={(e) => setMessageText(e.target.value)}
+                         placeholder="Type your message here..."
+                         className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-[var(--color-brand-orange)] min-h-[120px] transition-colors"
+                       />
+                     </div>
+                     <button 
+                       onClick={handleSendMessage}
+                       disabled={isSendingMessage || !messageText.trim() || !selectedProductId}
+                       className="w-full py-4 rounded-xl bg-[var(--color-brand-orange)] hover:bg-orange-500 text-white font-black transition-colors disabled:opacity-50 mt-2"
+                     >
+                       {isSendingMessage ? 'Sending...' : 'Send Message'}
+                     </button>
+                   </div>
+                 )}
+               </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
@@ -536,7 +639,7 @@ export default function PaymentPage() {
 
                 {method === "cod" && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="p-5 bg-purple-500/10 border border-purple-500/30 rounded-2xl text-sm text-purple-300 font-bold leading-relaxed flex items-center gap-3">
-                    <span className="text-2xl">💵</span> Pay ₹{finalTotal.toLocaleString()} in cash at the time of delivery. Available for orders up to ₹10,000.
+                    <span className="text-2xl">💵</span> Pay ₹{displayTotal.toLocaleString()} in cash at the time of delivery. Available for orders up to ₹10,000.
                   </motion.div>
                 )}
 
@@ -552,7 +655,7 @@ export default function PaymentPage() {
                       <button key={m} className="p-4 bg-white/5 border border-white/10 rounded-xl text-center hover:bg-white/10 hover:border-orange-500/50 transition-all group">
                         <div className="font-black text-white text-base mb-1">{m} Months</div>
                         <div className="text-[10px] text-green-400 font-bold uppercase tracking-widest mb-2">0% Interest</div>
-                        <div className="text-xs text-gray-400 font-medium bg-black/30 rounded-lg py-1">₹{Math.round(finalTotal / m)}/mo</div>
+                        <div className="text-xs text-gray-400 font-medium bg-black/30 rounded-lg py-1">₹{Math.round(displayTotal / m)}/mo</div>
                       </button>
                     ))}
                   </motion.div>
@@ -612,7 +715,7 @@ export default function PaymentPage() {
                 </div>
                 <div className="flex justify-between items-end font-black text-white pt-4 mt-2 border-t border-white/5 relative z-10">
                   <span className="text-base uppercase tracking-widest text-gray-400">Total</span>
-                  <span className="text-3xl drop-shadow-md">₹{finalTotal.toLocaleString()}</span>
+                  <span className="text-3xl drop-shadow-md">₹{displayTotal.toLocaleString()}</span>
                 </div>
               </div>
             </motion.div>
@@ -633,7 +736,7 @@ export default function PaymentPage() {
               ) : (
                 <>
                   <FiLock size={18} className="group-hover:-translate-y-0.5 transition-transform" /> 
-                  {method === "cod" ? "Place Order (COD)" : `Pay ₹${finalTotal.toLocaleString()}`}
+                  {method === "cod" ? "Place Order (COD)" : `Pay ₹${displayTotal.toLocaleString()}`}
                 </>
               )}
             </motion.button>

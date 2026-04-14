@@ -3,13 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaShoppingCart, FaRegHeart } from "react-icons/fa";
 import { IoMdGitCompare } from "react-icons/io";
-import { FiUser, FiMenu, FiX } from "react-icons/fi";
+import { FiUser, FiMenu, FiX, FiSearch, FiCommand } from "react-icons/fi";
 import { useShop } from "../../context/ShopContext";
-import Search from "../Search";
 import Navigation from './Navigation';
 
 const Header = () => {
-  const { cartCount, wishlistItems, compareItems, user } = useShop();
+  const { cartCount, wishlistItems, compareItems, user, setSearchModalOpen } = useShop();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -70,7 +69,18 @@ const Header = () => {
           </Link>
 
           <div className="hidden md:block flex-1 max-w-4xl mx-8">
-            <Search />
+            <button 
+              onClick={() => setSearchModalOpen(true)}
+              className="w-full h-[48px] flex items-center justify-between px-5 bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/10 rounded-2xl transition-all group"
+            >
+              <div className="flex items-center gap-3 text-gray-500 group-hover:text-gray-300 transition-colors">
+                <FiSearch size={18} />
+                <span className="text-[15px] font-medium">Search for premium products...</span>
+              </div>
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/40 border border-white/10 text-[10px] font-black text-gray-400 tracking-widest uppercase">
+                <FiCommand size={12} /> K
+              </div>
+            </button>
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -98,9 +108,15 @@ const Header = () => {
         </div>
       </div>
 
-      {/* Mobile Search Bar — always visible below header on mobile */}
+      {/* Mobile Search Trigger */}
       <div className="md:hidden px-4 pb-3 border-t border-white/5">
-        <Search />
+        <button 
+          onClick={() => setSearchModalOpen(true)}
+          className="w-full h-[48px] flex items-center gap-3 px-5 bg-white/5 border border-white/10 hover:bg-white/10 rounded-2xl transition-all"
+        >
+          <FiSearch size={18} className="text-gray-500" />
+          <span className="text-[15px] font-medium text-gray-500">Search products...</span>
+        </button>
       </div>
 
       <div className="hidden md:block border-t border-white/5 py-1">

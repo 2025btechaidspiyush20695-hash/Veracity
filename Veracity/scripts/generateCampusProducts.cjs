@@ -95,7 +95,7 @@ for (const [parentCat, subCats] of Object.entries(data)) {
   }
 }
 
-const fileContent = \`const products = \${JSON.stringify(products, null, 2)};\\n\\nexport default products;\\n\`;
+const fileContent = '\`const products = \${JSON.stringify(products, null, 2)};\\n\\nexport default products;\\n\`';
 
 fs.writeFileSync('c:/Users/Dell/OneDrive/Desktop/Veracity frontend/Veracity/src/data/products.js', fileContent);
 console.log("Generated " + products.length + " products!");

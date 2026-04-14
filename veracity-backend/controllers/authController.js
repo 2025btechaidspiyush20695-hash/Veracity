@@ -230,7 +230,7 @@ const updateUserProfile = async (req, res, next) => {
       user.email = req.body.email || user.email;
       if (req.body.phone !== undefined) user.phone = req.body.phone;
       if (req.body.addresses) user.addresses = req.body.addresses;
-      
+
       if (req.body.password) {
         user.password = req.body.password;
       }
@@ -265,7 +265,7 @@ const updateUserProfile = async (req, res, next) => {
 const resetPassword = async (req, res, next) => {
   try {
     const { email, otp, password } = req.body;
-    
+
     if (!password || password.length < 6) {
       res.status(400);
       throw new Error('Password must be at least 6 characters long.');
@@ -285,7 +285,7 @@ const resetPassword = async (req, res, next) => {
 
     user.password = password;
     await user.save();
-    
+
     await Otp.deleteMany({ email }); // Clear OTP
 
     res.json({ message: 'Password reset successfully!' });
@@ -333,7 +333,7 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID || '659295448685-2n
 const googleLogin = async (req, res, next) => {
   try {
     const { token } = req.body;
-    
+
     if (!token) {
       res.status(400);
       throw new Error('Google identity token is required.');
@@ -343,7 +343,7 @@ const googleLogin = async (req, res, next) => {
       idToken: token,
       audience: process.env.GOOGLE_CLIENT_ID || '659295448685-2n0o7141ja9a6jvm730e443kgn2fkdup.apps.googleusercontent.com',
     });
-    
+
     const payload = ticket.getPayload();
     const { email, name, picture, sub } = payload; // sub is the Google user ID
 
@@ -355,7 +355,7 @@ const googleLogin = async (req, res, next) => {
         name,
         email,
         password: `GOOGLE_${sub}_${Date.now()}`, // Random strong dummy password
-        phone: '', 
+        phone: '',
       });
     }
 
@@ -387,7 +387,7 @@ const googleLogin = async (req, res, next) => {
 const upgradeToVendor = async (req, res, next) => {
   try {
     const { companyName, businessType, sellerState } = req.body;
-    
+
     if (!companyName || !businessType || !sellerState) {
       res.status(400);
       throw new Error('Please provide all required business details.');
@@ -426,7 +426,8 @@ const upgradeToVendor = async (req, res, next) => {
   }
 };
 
-export { sendOtp, registerUser, loginUser,  getUserProfile,
+export {
+  sendOtp, registerUser, loginUser, getUserProfile,
   updateUserProfile,
   resetPassword,
   syncPoints,

@@ -23,6 +23,7 @@ import newsletterRoutes from './routes/newsletterRoutes.js';
 import universityRoutes from './routes/universityRoutes.js';
 import payoutRoutes from './routes/payoutRoutes.js';
 import chatbotRoutes from './routes/chatbotRoutes.js';
+import messageRoutes from './routes/messageRoutes.js';
 
 dotenv.config();
 
@@ -44,10 +45,10 @@ app.use(cors({
   credentials: true, // Allow JWTs/Cookies
 }));
 
-// Global Rate Limiting: Max 100 requests per 15 minutes by remote IP
+// Global Rate Limiting: Max 5000 requests per 15 minutes by remote IP (increased for dev)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100, 
+  max: 5000, 
   message: 'Too many requests from this specific IP, please try again in 15 minutes.'
 });
 app.use('/api', limiter); 
@@ -72,6 +73,7 @@ app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/universities', universityRoutes);
 app.use('/api/payouts', payoutRoutes);
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/messages', messageRoutes);
 
 // --- Serve Static Uploads ---
 const __dirname = path.resolve();

@@ -7,7 +7,8 @@ import {
   updateOrderStatus,
   updateOrderItemStatus,
   getMyOrders,
-  getVendorDashboardStats
+  getVendorDashboardStats,
+  cancelOrder
 } from '../controllers/orderController.js';
 
 const router = express.Router();
@@ -20,6 +21,7 @@ router.post('/', createOrder);
 router.get('/myorders', getMyOrders);
 router.post('/:id/pay', createRazorpayOrder);
 router.post('/:id/verify', verifyPayment);
+router.put('/:id/cancel', cancelOrder);
 
 // Super-Admin endpoints
 router.put('/:id/status', authorizeRoles('admin', 'vendor'), updateOrderStatus);

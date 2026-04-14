@@ -393,4 +393,43 @@ const getVendorDashboardStats = async (req, res, next) => {
   }
 };
 
-export { createOrder, createRazorpayOrder, verifyPayment, updateOrderStatus, updateOrderItemStatus, getMyOrders, getVendorDashboardStats };
+/**
+ * @desc    Cancel an order (by buyer)
+ * @route   PUT /api/orders/:id/cancel
+ * @access  Private
+ */
+const cancelOrder = async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      res.status(404);
+      throw new Error('Order not found');
+    }
+
+    // Only the buyer who placed the order can cancel it
+    if (order.user.toString() !== req.user._id.toString()) {
+      res.status(403);
+      throw new Error('Unauthorized: You can only cancel your own orders.');
+    }
+
+    // Only allow cancellation if order is pending or paid (not yet shipped)
+    if (!['pending', 'paid'].includes(order.status)) {
+      res.status(400);
+      throw new Error(`Cannot cancel order with status "${order.status}". Orders can only be cancelled before shipping.`);
+    }
+
+    order.status = 'cancelled';
+    // Also mark all items as cancelled
+    order.orderItems.forEach(item => {
+      item.itemStatus = 'cancelled';
+    });
+
+    const updatedOrder = await order.save();
+    res.json(updatedOrder);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { createOrder, createRazorpayOrder, verifyPayment, updateOrderStatus, updateOrderItemStatus, getMyOrders, getVendorDashboardStats, cancelOrder };
