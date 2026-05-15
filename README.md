@@ -110,14 +110,8 @@ cd Veracity
 
 ### 2️⃣ Install all dependencies
 
-> ⚠️ **Important:** `node_modules` are NOT included in the repo. You **must** install dependencies after cloning.
 
-**Option A — One command (recommended):**
-```bash
-npm run install:all
-```
-
-**Option B — Install individually:**
+**Option — Install individually:**
 ```bash
 # Root (installs concurrently for running all servers)
 npm install
