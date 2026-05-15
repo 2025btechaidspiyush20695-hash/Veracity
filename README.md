@@ -104,7 +104,7 @@ Veracity/
 ### 1️⃣ Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Veracity.git
+git clone https://github.com/2025btechaidspiyush20695-hash/Veracity.git
 cd Veracity
 ```
 
